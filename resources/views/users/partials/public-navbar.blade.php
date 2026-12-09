@@ -2,7 +2,6 @@
     $navLinks = [
         ['label' => 'Início', 'href' => route('home'), 'active' => request()->routeIs('home'), 'icon' => 'ph-house'],
         ['label' => 'Demandas', 'href' => route('home').'#submissoes', 'active' => request()->routeIs('user.submissions.showSub'), 'icon' => 'ph-files'],
-        ['label' => 'Submissões aprovadas','href' => route('submissions.approved'),'active' => request()->routeIs('submissions.approved'),'icon' => 'ph-seal-check',],
         ['label' => 'Formações', 'href' => route('offers.index'), 'active' => request()->routeIs('offers.*'), 'icon' => 'ph-graduation-cap'],
         ['label' => 'Sobre', 'href' => route('about'), 'active' => request()->routeIs('about'), 'icon' => 'ph-info'],
         ['label' => 'Perguntas frequentes', 'href' => route('faq'), 'active' => request()->routeIs('faq'), 'icon' => 'ph-question'],
@@ -23,10 +22,6 @@
         </nav>
 
         <div class="flex items-center gap-2 sm:gap-3">
-            @if (! $adminUser)
-                <a href="{{ $normalUser ? route('user.submissions.create') : route('login', ['redirect' => route('user.submissions.create', absolute: false)]) }}" class="hidden items-center gap-2 rounded-xl bg-[#3bd5aa] px-4 py-2.5 text-sm font-bold text-[#142c59] shadow-sm transition hover:bg-[#6ee6c4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 xl:inline-flex"><i class="ph ph-plus-circle text-lg" aria-hidden="true"></i>Nova demanda</a>
-            @endif
-
             @if ($normalUser)
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
@@ -60,7 +55,6 @@
             @foreach ($navLinks as $link)
                 <a href="{{ $link['href'] }}" @click="mobileOpen = false" @if ($link['active']) aria-current="page" @endif class="flex items-center gap-3 rounded-xl px-4 py-3 {{ $link['active'] ? 'bg-blue-50 text-blue-800' : 'hover:bg-slate-50' }}"><i class="ph {{ $link['icon'] }} text-lg" aria-hidden="true"></i>{{ $link['label'] }}</a>
             @endforeach
-            @if (! $adminUser)<a href="{{ $normalUser ? route('user.submissions.create') : route('login', ['redirect' => route('user.submissions.create', absolute: false)]) }}" class="mt-2 flex items-center justify-center gap-2 rounded-xl bg-[#3bd5aa] px-4 py-3 font-bold text-[#142c59] sm:col-span-2"><i class="ph ph-plus-circle text-lg" aria-hidden="true"></i>Nova demanda</a>@endif
             @if (! $normalUser && ! $adminUser)<div class="mt-2 grid grid-cols-2 gap-2 border-t border-slate-200 pt-4 sm:col-span-2"><a href="{{ route('login') }}" class="rounded-xl border border-slate-300 px-4 py-3 text-center">Entrar</a><a href="{{ route('register') }}" class="rounded-xl border border-[#142c59] px-4 py-3 text-center">Criar conta</a></div>@endif
         </div>
     </nav>

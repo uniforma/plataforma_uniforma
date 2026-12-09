@@ -14,12 +14,12 @@
 
     <form method="GET" action="{{ route('user.submissions.index') }}" class="mt-8 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-[1fr_220px_auto]">
         <input name="search" value="{{ request('search') }}" placeholder="Pesquisar pelo título..." class="rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-blue-600 focus:ring-blue-600">
-        <select name="status" class="rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-blue-600 focus:ring-blue-600">
+        <x-select name="status" class="rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:border-blue-600 focus:ring-blue-600">
             <option value="">Todos os status</option>
             @foreach ($statuses as $status)
                 <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ $status->label() }}</option>
             @endforeach
-        </select>
+        </x-select>
         <button class="rounded-lg bg-slate-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-950">Filtrar</button>
     </form>
 

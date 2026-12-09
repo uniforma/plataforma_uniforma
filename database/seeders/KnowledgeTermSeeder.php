@@ -38,6 +38,7 @@ class KnowledgeTermSeeder extends Seeder
             'PRODUÇÃO AUDIOVISUAL', 'PROGRAMAÇÃO', 'REDAÇÃO TÉCNICA',
             'REVISÃO DE TEXTOS', 'SEGURANÇA DA INFORMAÇÃO', 'TRATAMENTO DE IMAGENS',
             'USO DE PLANILHAS', 'VISUALIZAÇÃO DE DADOS', 'WEB DESIGN',
+            'PACOTE OFFICE', 'MARKETING DIGITAL', 'GESTÃO DE REDES SOCIAIS',
         ]);
 
         KnowledgeTerm::remember(KnowledgeTerm::AREA, Submissao::query()->pluck('knowledge_field'));

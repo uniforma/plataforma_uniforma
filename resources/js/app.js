@@ -35,20 +35,35 @@ window.normalizeCatalogInput = (input) => {
 window.accessibilityControls = () => {
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem('uniforma.accessibility') || '{}'); } catch (_) {}
+    const systemReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
     return {
         scale: [100, 110, 120, 130, 140, 150].includes(Number(saved.scale)) ? Number(saved.scale) : 100,
         contrast: saved.contrast === true,
+        reducedMotion: saved.reducedMotion === true || (saved.reducedMotion === undefined && systemReducedMotion),
+        vlibras: true,
         announcement: '',
+        init() { this.loadVlibras(); this.apply(); },
         apply() {
             document.documentElement.style.fontSize = `${this.scale}%`;
             document.documentElement.dataset.contrast = this.contrast ? 'high' : 'normal';
-            try { localStorage.setItem('uniforma.accessibility', JSON.stringify({ scale: this.scale, contrast: this.contrast })); } catch (_) {}
-            this.announcement = `Fonte em ${this.scale} por cento. Alto contraste ${this.contrast ? 'ativado' : 'desativado'}.`;
+            document.documentElement.dataset.reducedMotion = this.reducedMotion ? 'true' : 'false';
+            try { localStorage.setItem('uniforma.accessibility', JSON.stringify({ scale: this.scale, contrast: this.contrast, reducedMotion: this.reducedMotion, vlibras: this.vlibras })); } catch (_) {}
+            this.announcement = `Fonte em ${this.scale} por cento. Alto contraste ${this.contrast ? 'ativado' : 'desativado'}. Redução de movimento ${this.reducedMotion ? 'ativada' : 'desativada'}.`;
         },
         increase() { this.scale = Math.min(150, this.scale + 10); this.apply(); },
         decrease() { this.scale = Math.max(100, this.scale - 10); this.apply(); },
         toggleContrast() { this.contrast = !this.contrast; this.apply(); },
+        toggleMotion() { this.reducedMotion = !this.reducedMotion; this.apply(); },
+        loadVlibras() {
+            if (window.VLibras || document.querySelector('script[data-vlibras]')) return;
+            const script = document.createElement('script');
+            script.dataset.vlibras = 'true';
+            script.src = 'https://vlibras.gov.br/app/vlibras-plugin.js';
+            script.async = true;
+            script.onload = () => { if (window.VLibras?.Widget) new window.VLibras.Widget('https://vlibras.gov.br/app'); };
+            document.head.appendChild(script);
+        },
     };
 };
 

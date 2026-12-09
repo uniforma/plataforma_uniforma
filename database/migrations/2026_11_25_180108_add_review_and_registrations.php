@@ -8,30 +8,28 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('teaching_interests', function (Blueprint $table) {
-            $table->string('status')->default('pending')->index();
-            $table->string('type')->nullable();
-            $table->text('review_notes')->nullable();
-        });
+        if (! Schema::hasColumn('teaching_interests', 'status')) {
+            Schema::table('teaching_interests', function (Blueprint $table) {
+                $table->string('status')->default('pending')->index();
+            });
+        }
 
-        Schema::create('registrations', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('submissao_id')
-                ->constrained('submissoes')
-                ->cascadeOnDelete();
-            $table->foreignId('user_id')
-                ->constrained('users')
-                ->cascadeOnDelete();
-            $table->timestamps();
+        if (! Schema::hasColumn('teaching_interests', 'type')) {
+            Schema::table('teaching_interests', function (Blueprint $table) {
+                $table->string('type')->nullable();
+            });
+        }
 
-            $table->unique(['submissao_id', 'user_id']);
-        });
+        if (! Schema::hasColumn('teaching_interests', 'review_notes')) {
+            Schema::table('teaching_interests', function (Blueprint $table) {
+                $table->text('review_notes')->nullable();
+            });
+        }
+
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('registrations');
-
         Schema::table('teaching_interests', function (Blueprint $table) {
             $table->dropIndex(['status']);
             $table->dropColumn(['status', 'type', 'review_notes']);

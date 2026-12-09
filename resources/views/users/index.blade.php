@@ -13,29 +13,29 @@
                 <x-slot name="filters">
                     <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
                         <div>
-                            <label for="role" class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">Perfil</label>
-                            <select id="role" name="role" class="block w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm dark:border-white/10 dark:bg-surface-800 dark:text-gray-100">
+                            <label for="role" class="mb-1 block text-sm font-medium text-gray-700 ">Perfil</label>
+                            <x-select id="role" name="role" class="block w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm   ">
                                 <option value="">Todos</option>
                                 @foreach ($roles as $role)
-                                    <option value="{{ $role->name }}" @selected(request('role') === $role->name)>{{ match($role->name) { 'discente' => 'Discente', 'docente' => 'Docente', 'tecnico' => 'Técnico', default => ucfirst($role->name) } }}</option>
+                                    <option value="{{ $role->name }}" @selected(request('role') === $role->name)>{{ match($role->name) { 'aluno' => 'Aluno', 'servidor' => 'Servidor', default => ucfirst($role->name) } }}</option>
                                 @endforeach
-                            </select>
+                            </x-select>
                         </div>
                         <div>
-                            <label for="date_from" class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">Criado a partir de</label>
-                            <input id="date_from" name="date_from" type="date" value="{{ request('date_from') }}" class="block w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm dark:border-white/10 dark:bg-surface-800 dark:text-gray-100">
+                            <label for="date_from" class="mb-1 block text-sm font-medium text-gray-700 ">Criado a partir de</label>
+                            <input id="date_from" name="date_from" type="date" value="{{ request('date_from') }}" class="block w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm   ">
                         </div>
                         <div>
-                            <label for="date_to" class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">Criado até</label>
-                            <input id="date_to" name="date_to" type="date" value="{{ request('date_to') }}" class="block w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm dark:border-white/10 dark:bg-surface-800 dark:text-gray-100">
+                            <label for="date_to" class="mb-1 block text-sm font-medium text-gray-700 ">Criado até</label>
+                            <input id="date_to" name="date_to" type="date" value="{{ request('date_to') }}" class="block w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm   ">
                         </div>
                         <div>
-                            <label for="trash" class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">Situação</label>
-                            <select id="trash" name="trash" class="block w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm dark:border-white/10 dark:bg-surface-800 dark:text-gray-100">
+                            <label for="trash" class="mb-1 block text-sm font-medium text-gray-700 ">Situação</label>
+                            <x-select id="trash" name="trash" class="block w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm   ">
                                 <option value="active" @selected(request('trash', 'active') === 'active')>Ativos</option>
                                 <option value="trashed" @selected(request('trash') === 'trashed')>Lixeira</option>
                                 <option value="all" @selected(request('trash') === 'all')>Todos</option>
-                            </select>
+                            </x-select>
                         </div>
                         <div class="flex items-end">
                             <x-button href="{{ route('users.index') }}" variant="secondary" class="w-full">Limpar filtros</x-button>
@@ -58,13 +58,13 @@
                 @forelse ($users as $user)
                     <x-table.row class="{{ $user->trashed() ? 'opacity-70' : '' }}">
                         <x-table.td>
-                            <div class="font-medium text-gray-900 dark:text-gray-100">{{ $user->name }}</div>
+                            <div class="font-medium text-gray-900 ">{{ $user->name }}</div>
                             @if ($user->trashed())<x-badge>Na lixeira</x-badge>@endif
                         </x-table.td>
                         <x-table.td>{{ $user->email }}</x-table.td>
                         <x-table.td>
                             @php($roleName = $user->roles->first()?->name)
-                            <x-badge>{{ match($roleName) { 'discente' => 'Discente', 'docente' => 'Docente', 'tecnico' => 'Técnico', default => $roleName ?? 'Sem perfil' } }}</x-badge>
+                            <x-badge>{{ match($roleName) { 'aluno' => 'Aluno', 'servidor' => 'Servidor', default => $roleName ?? 'Sem perfil' } }}</x-badge>
                         </x-table.td>
                         <x-table.td>{{ $user->submissoes_count }}</x-table.td>
                         <x-table.td>{{ $user->created_at?->format('d/m/Y H:i') }}</x-table.td>

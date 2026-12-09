@@ -31,6 +31,20 @@ class Submissao extends Model
         'status' => SubmissaoStatus::class,
     ];
 
+    protected static function booted(): void
+    {
+        static::saved(function (self $submission) {
+            if ($submission->wasChanged('knowledge_field') || $submission->wasRecentlyCreated) {
+                KnowledgeTerm::remember(KnowledgeTerm::AREA, [$submission->knowledge_field]);
+            }
+        });
+    }
+
+    public function setKnowledgeFieldAttribute(?string $value): void
+    {
+        $this->attributes['knowledge_field'] = KnowledgeTerm::normalize($value ?? '');
+    }
+
     public function votes()
     {
         return $this->hasMany(VoteSubmission::class, 'request_id');
@@ -41,17 +55,14 @@ class Submissao extends Model
         return $this->hasMany(TeachingInterest::class);
     }
 
-    public function approvedProposal()
+    public function proposals()
     {
-        return $this->hasOne(TeachingInterest::class)
-            ->where('status', 'approved');
+        return $this->hasMany(TeachingProposal::class);
     }
 
-    public function scopeOffered($query)
+    public function registrations()
     {
-        return $query
-            ->where('status', SubmissaoStatus::Oficializado->value)
-            ->whereHas('approvedProposal');
+        return $this->hasMany(Registration::class);
     }
 
     public function autor()
@@ -78,23 +89,23 @@ class Submissao extends Model
     }
 
     public function scopeApplyQueryFilters($query, $request)
-{
-    if (! $request) {
+    {
+        if (! $request) {
+            return $query;
+        }
+
+        // Pesquisa pelo título
+        if ($request->filled('search')) {
+            $search = trim($request->input('search'));
+
+            $query->where('title', 'like', '%'.$search.'%');
+        }
+
+        // Filtro por status
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+
         return $query;
     }
-
-    // Pesquisa pelo título
-    if ($request->filled('search')) {
-        $search = trim($request->input('search'));
-
-        $query->where('title', 'like', '%' . $search . '%');
-    }
-
-    // Filtro por status
-    if ($request->filled('status')) {
-        $query->where('status', $request->input('status'));
-    }
-
-    return $query;
-}
 }

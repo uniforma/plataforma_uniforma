@@ -4,6 +4,7 @@ namespace App\Repositories\Eloquent;
 
 use App\Enums\SubmissaoStatus;
 use App\Models\Submissao;
+use App\Models\User;
 use App\Models\VoteSubmission;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
@@ -53,6 +54,19 @@ class DemandRepository extends BaseRepository
             ->latest()
             ->limit($limit)
             ->get();
+    }
+
+    public function recommendations(User $user)
+    {
+        $terms = collect(array_merge($user->skills ?? [], $user->knowledge_areas ?? []))
+            ->map(fn ($term) => mb_strtolower(trim((string) $term)))->filter()->unique();
+        if ($terms->isEmpty()) {
+            return collect();
+        }
+
+        return $this->publicQuery($user->id)->get()
+            ->filter(fn ($demand) => $terms->contains(mb_strtolower(trim($demand->knowledge_field))))
+            ->take(3);
     }
 
     /**
@@ -116,7 +130,7 @@ class DemandRepository extends BaseRepository
         return $query;
     }
 
-        public function getAllPublic(
+    public function getAllPublic(
         ?int $userId = null,
         $request = null,
         int $perPage = 15
@@ -131,21 +145,5 @@ class DemandRepository extends BaseRepository
             ->orderByDesc('created_at')
             ->paginate($perPage)
             ->withQueryString();
-    }
-
-    public function getApproved(?int $userId = null, string $search = ''): LengthAwarePaginator
-    {
-        $query = $this->publicQuery($userId)
-            ->where('status', SubmissaoStatus::Oficializado->value);
-
-        if ($search !== '') {
-            $query->where('title', 'like', '%' . $search . '%');
-        }
-
-        return $query
-            ->latest()
-            ->orderByDesc('id')
-            ->paginate(15)
-            ->appends(['search' => $search]);
     }
 }

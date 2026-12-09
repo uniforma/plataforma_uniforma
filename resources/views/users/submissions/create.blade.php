@@ -31,8 +31,8 @@
           class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
 
         @csrf
-        
-      
+
+
         @if(isset($demand))
             @method('PUT')
         @endif
@@ -47,12 +47,12 @@
             </div>
 
             <div class="space-y-6">
-            
+
                 <div>
                     <label for="title" class="mb-2 block text-sm font-semibold text-slate-700">Título da demanda <span class="text-red-500">*</span></label>
                     <input type="text" id="title" name="title"
                            value="{{ old('title', $demand->title ?? '') }}"
-                           required autofocus placeholder="Ex.: Capacitação em Inteligência Artificial para docentes"
+                           required autofocus placeholder="Ex.: Capacitação em Inteligência Artificial para servidores"
                            class="block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#0040A1] focus:ring-4 focus:ring-blue-100">
                     <p class="mt-2 text-xs text-slate-500">Escolha um título curto e objetivo.</p>
                     @error('title')
@@ -97,29 +97,7 @@
                     @enderror
                 </div>
 
-                <div>
-                    <label for="knowledge_field" class="mb-2 block text-sm font-semibold text-slate-700">Área do conhecimento <span class="text-red-500">*</span></label>
-                    <div class="relative">
-                        <i class="ph ph-books absolute left-4 top-1/2 -translate-y-1/2 text-lg text-slate-400"></i>
-                        
-                       
-                        @php $selectedArea = old('knowledge_field', $demand->knowledge_field ?? ''); @endphp
-                        
-                        <select id="knowledge_field" name="knowledge_field" required
-                                class="block w-full appearance-none rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-10 text-sm text-slate-900 outline-none transition focus:border-[#0040A1] focus:ring-4 focus:ring-blue-100">
-                            <option value="">Selecione uma área</option>
-                            <option value="Tecnologia" {{ $selectedArea === 'Tecnologia' ? 'selected' : '' }}>Tecnologia</option>
-                            <option value="Educação" {{ $selectedArea === 'Educação' ? 'selected' : '' }}>Educação</option>
-                            <option value="Saúde" {{ $selectedArea === 'Saúde' ? 'selected' : '' }}>Saúde</option>
-                            <option value="Gestão" {{ $selectedArea === 'Gestão' ? 'selected' : '' }}>Gestão</option>
-                            <option value="Outros" {{ $selectedArea === 'Outros' ? 'selected' : '' }}>Outros</option>
-                        </select>
-                        <i class="ph ph-caret-down pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                    </div>
-                    @error('knowledge_field')
-                        <p class="mt-2 flex items-center gap-1 text-sm font-medium text-red-600"><i class="ph ph-warning-circle"></i> {{ $message }}</p>
-                    @enderror
-                </div>
+                <x-knowledge-area-input :value="$demand->knowledge_field ?? ''" />
             </div>
         </div>
 

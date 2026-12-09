@@ -8,6 +8,12 @@
     </div>
 
     @include('users.partials.demand-card', ['demand' => $demand])
+    @if (auth('user')->check() && $demand->status !== \App\Enums\SubmissaoStatus::Arquivado)
+        <div class="mt-4 rounded-2xl bg-white p-5 shadow-sm"><a href="{{ route('user.proposals.create', $demand) }}" class="font-semibold text-blue-700">Enviar proposta de ministração →</a>
+            @foreach ($myProposals as $proposal)<p class="mt-2 text-sm">Sua proposta: {{ $proposal->status }} @if ($proposal->status === 'needs_information') — {{ $proposal->review_notes }} <a class="font-semibold text-blue-700" href="{{ route('user.proposals.edit', $proposal) }}">Editar e reenviar</a>@endif</p>@endforeach
+        </div>
+    @endif
+    @if ($demand->proposals()->where('status', 'approved')->exists())<a href="{{ route('offers.show', $demand) }}" class="mt-4 inline-block rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white">Ver formação e inscrição</a>@endif
 
     <section class="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
         <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">

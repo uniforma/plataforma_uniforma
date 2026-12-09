@@ -8,11 +8,12 @@ use App\Models\Submissao;
 use App\Models\TeachingInterest;
 use App\Models\VoteSubmission;
 use App\Repositories\Eloquent\DemandRepository;
+use App\Services\DemandWorkflow;
 use Illuminate\Http\Request;
 
 class DemandController extends Controller
 {
-    public function __construct(protected DemandRepository $demandRepository) {}
+    public function __construct(protected DemandRepository $demandRepository, protected DemandWorkflow $workflow) {}
 
     public function index()
     {
@@ -21,15 +22,18 @@ class DemandController extends Controller
         $voteDemands = $this->demandRepository->getMoreVoted($userId);
         $recentDemands = $this->demandRepository->getMoreRecent($userId);
 
+        $recommendations = $userId ? $this->demandRepository->recommendations(auth('user')->user()) : collect();
 
-        return view('users.vitrine-submissao', compact('metrics', 'voteDemands', 'recentDemands'));
+        return view('users.vitrine-submissao', compact('metrics', 'voteDemands', 'recentDemands', 'recommendations'));
     }
 
     public function show(string $id)
     {
         $demand = $this->demandRepository->findPublic((int) $id, auth('user')->id());
 
-        return view('users.submissions.show', compact('demand'));
+        $myProposals = auth('user')->check() ? $demand->proposals()->where('user_id', auth('user')->id())->get() : collect();
+
+        return view('users.submissions.show', compact('demand', 'myProposals'));
     }
 
     public function mine(Request $request)
@@ -70,6 +74,9 @@ class DemandController extends Controller
             $vote->restore();
         }
 
+        $this->workflow->advanceAtThreshold($demand);
+        $this->workflow->notifyNewVoter($demand, $user);
+
         return back()->with('status', 'Apoio registrado com sucesso.');
     }
 
@@ -92,7 +99,7 @@ class DemandController extends Controller
         $user = auth('user')->user();
 
         abort_unless($demand->status->allowsInteractions(), 403, 'Esta demanda não aceita mais interessados.');
-        abort_unless($user->roles()->whereIn('name', ['docente', 'tecnico', 'servidor'])->exists(), 403, 'Seu perfil não pode ministrar demandas.');
+        abort_unless($user->roles()->whereIn('name', ['servidor', 'aluno'])->exists(), 403, 'Seu perfil não pode ministrar demandas.');
 
         $interest = TeachingInterest::withTrashed()->firstOrCreate([
             'submissao_id' => $demand->id,
@@ -101,6 +108,10 @@ class DemandController extends Controller
 
         if ($interest->trashed()) {
             $interest->restore();
+        }
+
+        if ($demand->status !== SubmissaoStatus::EmVotacao) {
+            $this->workflow->notifyThreshold($demand);
         }
 
         return back()->with('status', 'Interesse em ministrar registrado.');
@@ -129,20 +140,5 @@ class DemandController extends Controller
         );
 
         return view('users.submission-panel', compact('allDemands'));
-    }
-
-    public function approved(Request $request)
-    {
-        $validated = $request->validate([
-            'search' => ['nullable', 'string', 'max:255'],
-        ]);
-
-        $search = trim($validated['search'] ?? '');
-        $approvedDemands = $this->demandRepository->getApproved(
-            auth('user')->id(),
-            $search
-        );
-
-        return view('users.approved-submissions', compact('approvedDemands', 'search'));
     }
 }

@@ -19,7 +19,7 @@ return new class extends Migration
             $table->text('background');
             $table->string('target_audience');
             $table->string('knowledge_field');
-            $table->enum('status',['Em votação', 'Alta Relevancia','Em curadoria', 'Oficializado', 'Arquivado'])->default('Em votação');
+            $table->string('status')->default('Em votação');
             $table->foreignID('autor_id')->nullable()->constrained('users')->nullonDelete();
             $table->foreignID('curator_id')->nullable()->constrained('users')->nullOnDelete();
         });

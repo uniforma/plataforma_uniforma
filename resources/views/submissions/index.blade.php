@@ -7,38 +7,38 @@
                 <x-slot name="filters">
                     <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-6">
                         <div>
-                            <label for="status" class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">Status</label>
-                            <select id="status" name="status" class="block w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm dark:border-white/10 dark:bg-surface-800 dark:text-gray-100">
+                            <label for="status" class="mb-1 block text-sm font-medium text-gray-700 ">Status</label>
+                            <x-select id="status" name="status" class="block w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm   ">
                                 <option value="">Todos</option>
                                 @foreach ($statuses as $status)
                                     <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ $status->label() }}</option>
                                 @endforeach
-                            </select>
+                            </x-select>
                         </div>
                         <div>
-                            <label for="curator_id" class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">Curador</label>
-                            <select id="curator_id" name="curator_id" class="block w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm dark:border-white/10 dark:bg-surface-800 dark:text-gray-100">
+                            <label for="curator_id" class="mb-1 block text-sm font-medium text-gray-700 ">Curador</label>
+                            <x-select id="curator_id" name="curator_id" class="block w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm   ">
                                 <option value="">Todos</option>
                                 @foreach ($curators as $curator)
                                     <option value="{{ $curator->id }}" @selected((string) request('curator_id') === (string) $curator->id)>{{ $curator->name }}</option>
                                 @endforeach
-                            </select>
+                            </x-select>
                         </div>
                         <div>
-                            <label for="date_from" class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">Criada a partir de</label>
-                            <input id="date_from" name="date_from" type="date" value="{{ request('date_from') }}" class="block w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm dark:border-white/10 dark:bg-surface-800 dark:text-gray-100">
+                            <label for="date_from" class="mb-1 block text-sm font-medium text-gray-700 ">Criada a partir de</label>
+                            <input id="date_from" name="date_from" type="date" value="{{ request('date_from') }}" class="block w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm   ">
                         </div>
                         <div>
-                            <label for="date_to" class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">Criada até</label>
-                            <input id="date_to" name="date_to" type="date" value="{{ request('date_to') }}" class="block w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm dark:border-white/10 dark:bg-surface-800 dark:text-gray-100">
+                            <label for="date_to" class="mb-1 block text-sm font-medium text-gray-700 ">Criada até</label>
+                            <input id="date_to" name="date_to" type="date" value="{{ request('date_to') }}" class="block w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm   ">
                         </div>
                         <div>
-                            <label for="trash" class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">Situação</label>
-                            <select id="trash" name="trash" class="block w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm dark:border-white/10 dark:bg-surface-800 dark:text-gray-100">
+                            <label for="trash" class="mb-1 block text-sm font-medium text-gray-700 ">Situação</label>
+                            <x-select id="trash" name="trash" class="block w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm   ">
                                 <option value="active" @selected(request('trash', 'active') === 'active')>Ativas</option>
                                 <option value="trashed" @selected(request('trash') === 'trashed')>Lixeira</option>
                                 <option value="all" @selected(request('trash') === 'all')>Todas</option>
-                            </select>
+                            </x-select>
                         </div>
                         <div class="flex items-end"><x-button href="{{ route('submissions.index') }}" variant="secondary" class="w-full">Limpar filtros</x-button></div>
                     </div>
@@ -61,7 +61,7 @@
                 @forelse ($submissions as $submission)
                     <x-table.row class="{{ $submission->trashed() ? 'opacity-70' : '' }}">
                         <x-table.td>
-                            <div class="max-w-xs truncate font-medium text-gray-900 dark:text-gray-100" title="{{ $submission->title }}">{{ $submission->title }}</div>
+                            <div class="max-w-xs truncate font-medium text-gray-900 " title="{{ $submission->title }}">{{ $submission->title }}</div>
                             @if ($submission->trashed())<x-badge>Na lixeira</x-badge>@endif
                         </x-table.td>
                         <x-table.td>{{ $submission->autor?->name ?? 'Autor removido' }}</x-table.td>
